@@ -78,4 +78,9 @@ export class EventsRepository {
       return 'deleted';
     });
   }
+
+  async findById(id: string): Promise<Event | undefined> {
+    const [found] = await this.db.select(publicColumns).from(events).where(activeEvent(id));
+    return found;
+  }
 }

@@ -8,6 +8,13 @@
       "when": 1797008910282,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797009569122,
+      "tag": "0001_widen_total_price",
+      "breakpoints": true
     }
   ]
 }

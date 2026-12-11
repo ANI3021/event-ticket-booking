@@ -5,7 +5,7 @@ export const userRole = pgEnum('user_role', ['user', 'admin']);
 export const eventCategory = pgEnum('event_category', ['concert', 'conference', 'sports', 'theatre', 'other']);
 export const bookingStatus = pgEnum('booking_status', ['confirmed', 'cancelled']);
 
-const money = (name: string) => numeric(name, { precision: 12, scale: 2, mode: 'number' });
+const money = (name: string, precision = 12) => numeric(name, { precision, scale: 2, mode: 'number' });
 const instant = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' });
 
 export const users = pgTable('users', {
@@ -44,7 +44,7 @@ export const bookings = pgTable(
     eventId: uuid('event_id').notNull().references(() => events.id),
     tickets: integer().notNull(),
     // Frozen at booking time, so later price changes never rewrite history.
-    totalPrice: money('total_price').notNull(),
+    totalPrice: money('total_price', 18).notNull(),
     bookedAt: instant('booked_at').notNull(),
     status: bookingStatus().notNull().default('confirmed'),
   },
