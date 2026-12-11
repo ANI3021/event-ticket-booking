@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: marquee-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build -w api
+    startCommand: node apps/api/dist/database/seed.js && npm start -w api
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: WEB_ORIGIN
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
