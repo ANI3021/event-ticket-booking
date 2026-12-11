@@ -52,7 +52,8 @@ Everything works locally without settings. These environment variables change th
 | `DATABASE_URL` | API | Use a PostgreSQL server instead of the local database |
 | `JWT_SECRET` | API | Signs login tokens. Required in production |
 | `WEB_ORIGIN` | API | Web address allowed to call the API. Defaults to `http://localhost:5173` |
-| `PORT` | API | Defaults to 3000 |
+| `API_PORT` | Both | API port during development. Defaults to 3000 |
+| `PORT` | API | API port in production, usually set by the host |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Seed | Admin account. The password is required in production |
 | `VITE_API_URL` | Web app | Address of a deployed API |
 
