@@ -2,8 +2,8 @@ import { concert, createTestApp, NOW, signInAs, type TestApp } from './support/t
 
 describe('POST /api/events', () => {
   let t: TestApp;
-  let admin: { Authorization: string };
-  const create = (body: object, auth: object = admin) => t.http().post('/api/events').set(auth).send(body);
+  let admin: Record<string, string>;
+  const create = (body: object, auth: Record<string, string> = admin) => t.http().post('/api/events').set(auth).send(body);
 
   beforeAll(async () => void (t = await createTestApp()));
   beforeEach(async () => {
