@@ -36,6 +36,8 @@ export type EventSearch = Partial<
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? '';
 
+const OFFLINE = 'Cannot reach the server. Check that it is running, then try again.';
+
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
   const token = getSession()?.token;
   const response = await fetch(`${BASE_URL}/api${path}`, {
@@ -45,7 +47,11 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
+  }).catch(() => {
+    throw new Error(OFFLINE);
   });
+  // The development server answers 502 while the API is still starting.
+  if (response.status === 502) throw new Error(OFFLINE);
 
   if (response.ok) return response.status === 204 ? (undefined as T) : response.json();
 
