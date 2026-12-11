@@ -1,9 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq, getTableColumns, gt, gte, ilike, isNull, lte } from 'drizzle-orm';
+import { and, asc, eq, getTableColumns, gt, gte, ilike, isNull, lte, sql } from 'drizzle-orm';
 import { DATABASE } from '../database/database.module.js';
 import type { Database } from '../database/database.js';
-import { events } from '../database/schema.js';
-import type { CreateEventInput, EventFilters } from './events.schemas.js';
+import { bookings, events } from '../database/schema.js';
+import type { CreateEventInput, EventFilters, UpdateEventInput } from './events.schemas.js';
 
 const { deletedAt: _internal, ...publicColumns } = getTableColumns(events);
 
@@ -11,6 +11,11 @@ const { deletedAt: _internal, ...publicColumns } = getTableColumns(events);
 const contains = (text: string) => `%${text.replace(/[\\%_]/g, '\\$&')}%`;
 
 export type Event = Omit<typeof events.$inferSelect, 'deletedAt'>;
+
+/** Matches one event that has not been deleted. */
+const activeEvent = (id: string) => and(eq(events.id, id), isNull(events.deletedAt));
+
+export type DeleteOutcome = 'deleted' | 'not-found' | 'has-bookings';
 
 @Injectable()
 export class EventsRepository {
@@ -40,5 +45,37 @@ export class EventsRepository {
         ),
       )
       .orderBy(asc(events.startsAt), asc(events.name));
+  }
+
+  async update(id: string, changes: UpdateEventInput): Promise<Event | undefined> {
+    const [updated] = await this.db.update(events).set(changes).where(activeEvent(id)).returning(publicColumns);
+    return updated;
+  }
+
+  async addSeats(id: string, seats: number): Promise<Event | undefined> {
+    const [updated] = await this.db
+      .update(events)
+      .set({ seatsAvailable: sql`${events.seatsAvailable} + ${seats}` })
+      .where(activeEvent(id))
+      .returning(publicColumns);
+    return updated;
+  }
+
+  /** Hides the event, unless someone holds a ticket for an upcoming one. */
+  delete(id: string, now: Date): Promise<DeleteOutcome> {
+    return this.db.transaction(async (tx) => {
+      // Locking the row makes simultaneous bookings wait, so none can slip in after the check.
+      const [event] = await tx.select().from(events).where(activeEvent(id)).for('update');
+      if (!event) return 'not-found';
+
+      if (event.startsAt > now) {
+        const confirmed = and(eq(bookings.eventId, id), eq(bookings.status, 'confirmed'));
+        const [booking] = await tx.select({ id: bookings.id }).from(bookings).where(confirmed).limit(1);
+        if (booking) return 'has-bookings';
+      }
+
+      await tx.update(events).set({ deletedAt: now }).where(eq(events.id, id));
+      return 'deleted';
+    });
   }
 }

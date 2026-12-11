@@ -25,6 +25,20 @@ export const createEventSchema = z.object({
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 
+// Seats are left out on purpose: overwriting them could undo bookings made meanwhile.
+export const updateEventSchema = createEventSchema
+  .omit({ seatsAvailable: true })
+  .partial()
+  .refine((changes) => Object.values(changes).some((value) => value !== undefined), 'Change at least one detail');
+
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+
+export const addSeatsSchema = z.object({
+  seats: z.number('Seats must be a number').int('Seats must be a whole number').min(1, 'Add at least 1 seat').max(1_000_000),
+});
+
+export type AddSeatsInput = z.infer<typeof addSeatsSchema>;
+
 const END_OF_DAY = 'T23:59:59.999Z';
 const isDateOnly = (value: string) => !value.includes('T');
 
