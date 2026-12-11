@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { Clock } from '../common/clock.js';
 import { EventsRepository } from '../events/events.repository.js';
 import { BookingsRepository, type Booking } from './bookings.repository.js';
@@ -15,6 +15,24 @@ export class BookingsService {
     const now = this.clock.now();
     const booking = await this.bookings.book({ userId, eventId, tickets, now });
     return booking ?? this.explainRefusal(eventId, now);
+  }
+
+  findByUser(userId: string): Promise<Booking[]> {
+    return this.bookings.findByUser(userId);
+  }
+
+  async cancel(userId: string, bookingId: string): Promise<Booking> {
+    const found = await this.bookings.findById(bookingId);
+    if (!found) throw new NotFoundException('Booking not found');
+
+    const { userId: ownerId, ...booking } = found;
+    if (ownerId !== userId) throw new ForbiddenException('You can only cancel your own bookings');
+    if (booking.status === 'cancelled') throw new ConflictException('This booking is already cancelled');
+    if (booking.event.startsAt <= this.clock.now()) throw new ConflictException('This event has already started');
+
+    // Two requests can pass the checks above together; the database lets only one of them win.
+    if (!(await this.bookings.cancel(bookingId))) throw new ConflictException('This booking is already cancelled');
+    return { ...booking, status: 'cancelled' };
   }
 
   /** Works out which rule stopped the booking, to give a clear error. */

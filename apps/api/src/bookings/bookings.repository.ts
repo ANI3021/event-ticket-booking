@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, gt, gte, isNull, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, gte, isNull, sql } from 'drizzle-orm';
 import { DATABASE } from '../database/database.module.js';
 import type { Database } from '../database/database.js';
 import { bookings, events } from '../database/schema.js';
@@ -21,8 +21,10 @@ const eventColumns = {
   startsAt: events.startsAt,
 };
 
-type Row<T extends Record<string, { _: { data: unknown } }>> = { [K in keyof T]: T[K]['_']['data'] };
-export type Booking = Row<typeof bookingColumns> & { event: Row<typeof eventColumns> };
+type BookingDetails = Pick<typeof bookings.$inferSelect, keyof typeof bookingColumns>;
+type EventDetails = Pick<typeof events.$inferSelect, keyof typeof eventColumns>;
+export type Booking = BookingDetails & { event: EventDetails };
+export type OwnedBooking = Booking & { userId: string };
 
 export interface BookingRequest {
   userId: string;
@@ -59,6 +61,42 @@ export class BookingsRepository {
         .values({ userId, eventId, tickets, totalPrice: price * tickets, bookedAt: now })
         .returning(bookingColumns);
       return { ...booking, event: eventDetails };
+    });
+  }
+
+  findByUser(userId: string): Promise<Booking[]> {
+    return this.db
+      .select({ ...bookingColumns, event: eventColumns })
+      .from(bookings)
+      .innerJoin(events, eq(bookings.eventId, events.id))
+      .where(eq(bookings.userId, userId))
+      .orderBy(desc(bookings.bookedAt));
+  }
+
+  async findById(id: string): Promise<OwnedBooking | undefined> {
+    const [found] = await this.db
+      .select({ ...bookingColumns, userId: bookings.userId, event: eventColumns })
+      .from(bookings)
+      .innerJoin(events, eq(bookings.eventId, events.id))
+      .where(eq(bookings.id, id));
+    return found;
+  }
+
+  /** Cancels a confirmed booking and returns its seats together. False if it was already cancelled. */
+  cancel(id: string): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      const [cancelled] = await tx
+        .update(bookings)
+        .set({ status: 'cancelled' })
+        .where(and(eq(bookings.id, id), eq(bookings.status, 'confirmed')))
+        .returning({ eventId: bookings.eventId, tickets: bookings.tickets });
+      if (!cancelled) return false;
+
+      await tx
+        .update(events)
+        .set({ seatsAvailable: sql`${events.seatsAvailable} + ${cancelled.tickets}` })
+        .where(eq(events.id, cancelled.eventId));
+      return true;
     });
   }
 }
