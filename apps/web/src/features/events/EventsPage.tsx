@@ -27,11 +27,11 @@ export function EventsPage() {
 
   return (
     <div className="grid gap-8">
-      <section className="relative overflow-hidden rounded-3xl border px-6 py-14 sm:px-12 sm:py-20">
+      <section className="relative overflow-hidden rounded-3xl border px-6 py-10 sm:px-12 sm:py-12">
         <div className="absolute inset-0 opacity-50">
           <Aurora colorStops={['#f6b73c', '#d6457a', '#6d3bd1']} amplitude={1} speed={0.5} />
         </div>
-        <div className="relative grid max-w-2xl gap-4">
+        <div className="relative grid max-w-2xl gap-1">
           <h1 className="text-4xl leading-tight font-semibold tracking-tight sm:text-6xl">
             <SplitText text="Find your next night out" tag="span" splitType="words" textAlign="left" />
           </h1>

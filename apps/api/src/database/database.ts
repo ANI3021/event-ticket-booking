@@ -17,7 +17,8 @@ export interface DatabaseConnection {
 }
 
 const migrationsFolder = fileURLToPath(new URL('../../drizzle', import.meta.url));
-const localDataFolder = fileURLToPath(new URL('../../.data', import.meta.url));
+const apiFolder = new URL('../../', import.meta.url);
+const localDataFolder = fileURLToPath(new URL(process.env.LOCAL_DATA_DIR ?? '.data/dev', apiFolder));
 
 /** Connects to a Postgres server and brings its schema up to date. */
 export async function connectToServer(url: string): Promise<DatabaseConnection> {

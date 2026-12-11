@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { api, type Event } from '@/lib/api';
-import { capitalise, formatDateTime, formatMoney } from '@/lib/format';
+import { capitalise, formatDateTime, formatMoney, pluralise } from '@/lib/format';
 import { AddSeatsDialog } from './AddSeatsDialog';
 import { EventFormDialog } from './EventFormDialog';
 
@@ -40,27 +40,30 @@ export function AdminPage() {
             <TableHeader>
               <TableRow>
                 <TableHead className="pl-5">Event</TableHead>
-                <TableHead>Date and time</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead className="text-right">Price</TableHead>
-                <TableHead className="text-right">Seats left</TableHead>
+                <TableHead className="hidden md:table-cell">Date and time</TableHead>
+                <TableHead className="hidden lg:table-cell">Category</TableHead>
+                <TableHead className="hidden text-right md:table-cell">Price</TableHead>
+                <TableHead className="hidden text-right md:table-cell">Seats left</TableHead>
                 <TableHead className="pr-5 text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {events.data.map((event) => (
                 <TableRow key={event.id}>
-                  <TableCell className="py-3 pl-5">
+                  <TableCell className="py-3 pl-5 whitespace-normal">
                     <span className="block font-medium">{event.name}</span>
                     <span className="text-sm text-muted-foreground">
                       {event.code}, {event.venue}
                     </span>
+                    <span className="block text-sm text-muted-foreground md:hidden">
+                      {formatDateTime(event.startsAt)}, {formatMoney(event.price)}, {pluralise(event.seatsAvailable, 'seat')} left
+                    </span>
                   </TableCell>
-                  <TableCell>{formatDateTime(event.startsAt)}</TableCell>
-                  <TableCell>{capitalise(event.category)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{formatMoney(event.price)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{event.seatsAvailable}</TableCell>
-                  <TableCell className="pr-5 text-right whitespace-nowrap">
+                  <TableCell className="hidden md:table-cell">{formatDateTime(event.startsAt)}</TableCell>
+                  <TableCell className="hidden lg:table-cell">{capitalise(event.category)}</TableCell>
+                  <TableCell className="hidden text-right tabular-nums md:table-cell">{formatMoney(event.price)}</TableCell>
+                  <TableCell className="hidden text-right tabular-nums md:table-cell">{event.seatsAvailable}</TableCell>
+                  <TableCell className="pr-3 text-right whitespace-nowrap sm:pr-5">
                     <Button variant="ghost" size="icon" className="size-10" title="Add seats" aria-label={`Add seats to ${event.name}`} onClick={() => setDialog({ kind: 'seats', event })}>
                       <Armchair />
                     </Button>

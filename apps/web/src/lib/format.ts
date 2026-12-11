@@ -1,4 +1,4 @@
-const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0 });
+const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', trailingZeroDisplay: 'stripIfInteger' });
 const dateTime = new Intl.DateTimeFormat('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
 const weekday = new Intl.DateTimeFormat('en-IN', { weekday: 'short' });
 const time = new Intl.DateTimeFormat('en-IN', { timeStyle: 'short' });

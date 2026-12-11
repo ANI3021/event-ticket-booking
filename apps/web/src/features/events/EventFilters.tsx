@@ -88,7 +88,7 @@ export function EventFilters({ filters, onChange }: EventFiltersProps) {
             <Button
               key={category}
               variant={active ? 'secondary' : 'ghost'}
-              className={cn('h-10 rounded-full border px-4', active && `border-current ${text}`)}
+              className={cn('h-10 rounded-full border-border px-4', active && `border-current ${text}`)}
               aria-pressed={active}
               onClick={() => set('category', active ? '' : category)}
             >

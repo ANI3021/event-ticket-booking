@@ -21,7 +21,7 @@ export function EventCard({ event, now, onBook }: EventCardProps) {
   const unavailable = started ? 'Already started' : soldOut ? 'Sold out' : null;
 
   return (
-    <SpotlightCard spotlightColor={spotlight} className="h-full rounded-2xl border bg-card p-0">
+    <SpotlightCard spotlightColor={spotlight} className="h-full rounded-2xl! border bg-card p-0!">
       <article className="flex h-full flex-col">
         <div className={cn('flex items-start justify-between bg-linear-to-br to-transparent p-5', panel)}>
           <div className="leading-none">
