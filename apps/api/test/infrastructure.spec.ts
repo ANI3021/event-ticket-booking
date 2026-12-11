@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { jwtSecret } from '../src/auth/jwt-secret.js';
 import { Clock } from '../src/common/clock.js';
+import { apiPort } from '../src/common/api-port.js';
 import { connectEmbedded } from '../src/database/database.js';
 import { users } from '../src/database/schema.js';
 import { isUniqueViolation } from '../src/database/unique-violation.js';
@@ -19,6 +20,20 @@ describe('jwtSecret', () => {
     vi.stubEnv('JWT_SECRET', '');
     vi.stubEnv('NODE_ENV', 'production');
     expect(jwtSecret).toThrow('JWT_SECRET must be set in production');
+  });
+});
+
+describe('apiPort', () => {
+  it('ignores a PORT meant for the web app during development', () => {
+    expect(apiPort({ PORT: '5173' })).toBe(3000);
+  });
+
+  it('can be changed during development', () => {
+    expect(apiPort({ API_PORT: '4000', PORT: '5173' })).toBe(4000);
+  });
+
+  it('uses the PORT given by the host in production', () => {
+    expect(apiPort({ NODE_ENV: 'production', PORT: '10000' })).toBe(10000);
   });
 });
 
