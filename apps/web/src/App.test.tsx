@@ -31,6 +31,16 @@ describe('Logging in', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Incorrect email or password');
   });
 
+  it('explains when the server cannot be reached', async () => {
+    vi.stubGlobal('fetch', () => Promise.reject(new TypeError('Failed to fetch')));
+    openApp('/register');
+    await userEvent.type(screen.getByLabelText('Name'), 'Ada');
+    await userEvent.type(screen.getByLabelText('Email'), 'ada@example.com');
+    await userEvent.type(screen.getByLabelText('Password'), 'correct-horse');
+    await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Cannot reach the server');
+  });
+
   it('checks the registration form before sending it', async () => {
     const calls = fakeApi({});
     openApp('/register');
