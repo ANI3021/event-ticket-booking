@@ -1,0 +1,23 @@
+{
+  "name": "event-ticket-booking",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.22"
+  },
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,magenta \"npm run dev -w api\" \"npm run dev -w web\"",
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces",
+    "seed": "npm run seed -w api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  },
+  "overrides": {
+    "esbuild": "^0.25.12"
+  }
+}
