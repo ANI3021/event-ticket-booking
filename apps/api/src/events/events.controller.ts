@@ -1,6 +1,6 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
+import { Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Put } from '@nestjs/common';
 import { AdminOnly } from '../auth/access.decorators.js';
-import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
+import { ValidBody, ValidQuery } from '../common/zod-validation.pipe.js';
 import {
   addSeatsSchema,
   createEventSchema,
@@ -23,13 +23,13 @@ export class EventsController {
   }
 
   @Get('search')
-  search(@Query(new ZodValidationPipe(searchEventsSchema)) filters: EventFilters) {
+  search(@ValidQuery(searchEventsSchema) filters: EventFilters) {
     return this.events.findUpcoming(filters);
   }
 
   @Post()
   @AdminOnly()
-  create(@Body(new ZodValidationPipe(createEventSchema)) input: CreateEventInput) {
+  create(@ValidBody(createEventSchema) input: CreateEventInput) {
     return this.events.create(input);
   }
 
@@ -37,7 +37,7 @@ export class EventsController {
   @AdminOnly()
   update(
     @Param('id', ParseUUIDPipe) id: string,
-    @Body(new ZodValidationPipe(updateEventSchema)) changes: UpdateEventInput,
+    @ValidBody(updateEventSchema) changes: UpdateEventInput,
   ) {
     return this.events.update(id, changes);
   }
@@ -52,7 +52,7 @@ export class EventsController {
   @Post(':id/add-seats')
   @AdminOnly()
   @HttpCode(200)
-  addSeats(@Param('id', ParseUUIDPipe) id: string, @Body(new ZodValidationPipe(addSeatsSchema)) { seats }: AddSeatsInput) {
+  addSeats(@Param('id', ParseUUIDPipe) id: string, @ValidBody(addSeatsSchema) { seats }: AddSeatsInput) {
     return this.events.addSeats(id, seats);
   }
 }

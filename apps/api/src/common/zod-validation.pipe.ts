@@ -1,4 +1,4 @@
-import { BadRequestException, type PipeTransform } from '@nestjs/common';
+import { BadRequestException, Body, Query, type PipeTransform } from '@nestjs/common';
 import type { ZodType } from 'zod';
 
 /** Parses input with a Zod schema and reports every invalid field with a readable message. */
@@ -16,3 +16,9 @@ export class ZodValidationPipe<T> implements PipeTransform<unknown, T> {
     });
   }
 }
+
+/** Request body checked against a schema. */
+export const ValidBody = (schema: ZodType) => Body(new ZodValidationPipe(schema));
+
+/** Query string checked against a schema. */
+export const ValidQuery = (schema: ZodType) => Query(new ZodValidationPipe(schema));
