@@ -24,3 +24,35 @@ export const createEventSchema = z.object({
 });
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
+
+const END_OF_DAY = 'T23:59:59.999Z';
+const isDateOnly = (value: string) => !value.includes('T');
+
+// Empty query parameters (?name=) mean "no filter".
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
+
+const dateOrTime = z.union([z.iso.date(), z.iso.datetime({ offset: true })], 'Enter a valid date');
+const price = z.coerce.number('Price must be a number').min(0, 'Price cannot be negative');
+
+export const searchEventsSchema = z
+  .object({
+    name: optional(z.string().trim()),
+    venue: optional(z.string().trim()),
+    category: optional(category),
+    dateFrom: optional(dateOrTime.transform((value) => new Date(value))),
+    // A plain end date includes that whole day.
+    dateTo: optional(dateOrTime.transform((value) => new Date(isDateOnly(value) ? value + END_OF_DAY : value))),
+    minPrice: optional(price),
+    maxPrice: optional(price),
+  })
+  .refine(({ minPrice, maxPrice }) => minPrice === undefined || maxPrice === undefined || minPrice <= maxPrice, {
+    path: ['maxPrice'],
+    message: 'Maximum price must not be below the minimum',
+  })
+  .refine(({ dateFrom, dateTo }) => !dateFrom || !dateTo || dateFrom <= dateTo, {
+    path: ['dateTo'],
+    message: 'End date must not be before the start date',
+  });
+
+export type EventFilters = z.infer<typeof searchEventsSchema>;

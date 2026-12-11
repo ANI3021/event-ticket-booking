@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, Injectable } from '@nestjs/comm
 import { Clock } from '../common/clock.js';
 import { isUniqueViolation } from '../database/unique-violation.js';
 import { EventsRepository, type Event } from './events.repository.js';
-import type { CreateEventInput } from './events.schemas.js';
+import type { CreateEventInput, EventFilters } from './events.schemas.js';
 
 @Injectable()
 export class EventsService {
@@ -19,5 +19,9 @@ export class EventsService {
       if (isUniqueViolation(error)) throw new ConflictException(`Event code ${input.code} is already in use`);
       throw error;
     }
+  }
+
+  findUpcoming(filters?: EventFilters): Promise<Event[]> {
+    return this.events.findUpcoming(this.clock.now(), filters);
   }
 }

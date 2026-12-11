@@ -63,7 +63,9 @@ describe('Finding events', () => {
       ['bad price', { minPrice: 'cheap' }],
       ['reversed prices', { minPrice: 10, maxPrice: 5 }],
       ['reversed dates', { dateFrom: '2030-03-01', dateTo: '2030-02-01' }],
-    ])('rejects %s', (_case, query) => search(query).expect(400));
+    ])('rejects %s', async (_case, query) => {
+      await search(query).expect(400);
+    });
 
     it('needs a login', () => t.http().get('/api/events/search').expect(401));
   });
