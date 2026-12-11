@@ -1,1 +1,3 @@
 * text=auto eol=lf
+# Chat history is kept byte for byte
+prompts/** -text
