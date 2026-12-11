@@ -1,0 +1,31 @@
+/* Marquee theme: warm stage light on a dark plum background. */
+.dark {
+  color-scheme: dark;
+  --background: oklch(0.16 0.018 305);
+  --foreground: oklch(0.97 0.008 85);
+  --card: oklch(0.205 0.022 305);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.225 0.024 305);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.82 0.15 78);
+  --primary-foreground: oklch(0.2 0.03 70);
+  --secondary: oklch(0.27 0.025 305);
+  --secondary-foreground: var(--foreground);
+  --muted: oklch(0.27 0.025 305);
+  --muted-foreground: oklch(0.76 0.02 305);
+  --accent: oklch(0.3 0.03 305);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.72 0.18 22);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 18%);
+  --ring: oklch(0.82 0.15 78);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
