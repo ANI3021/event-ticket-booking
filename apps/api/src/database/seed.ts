@@ -1,8 +1,8 @@
-import { hash } from '@node-rs/argon2';
+import { adminPassword, ensureAdmin } from './admin-account.js';
 import { connect } from './database.js';
-import { events, users } from './schema.js';
+import { events } from './schema.js';
 
-// Adds an admin and sample events. Safe to run again: existing rows are kept.
+// Adds an admin and sample events. Safe to run again: events are kept, and the admin password is reset.
 // Stop the API first when using the local database, which only one process can open.
 const DAY = 24 * 60 * 60 * 1000;
 const inDays = (days: number, hourUtc: number) => {
@@ -12,17 +12,11 @@ const inDays = (days: number, hourUtc: number) => {
 };
 
 const email = (process.env.ADMIN_EMAIL ?? 'admin@example.com').toLowerCase();
-// A Vercel build is not NODE_ENV=production, but must never get the well-known local password.
-const deployed = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
-const password = process.env.ADMIN_PASSWORD || (deployed ? undefined : 'admin-password');
-if (!password) throw new Error('ADMIN_PASSWORD must be set in production');
+const password = adminPassword(process.env);
 
 const { db, close } = await connect();
 
-await db
-  .insert(users)
-  .values({ name: 'Admin', email, passwordHash: await hash(password), role: 'admin' })
-  .onConflictDoNothing();
+await ensureAdmin(db, email, password);
 
 await db
   .insert(events)
