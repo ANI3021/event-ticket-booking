@@ -39,7 +39,7 @@ npm run dev
 Open <http://localhost:5173>. The API needs a few seconds longer to start than the web app.
 
 - **As a user:** register an account in the app.
-- **As an admin:** log in with `admin@example.com` and `admin-password`. These are for local use only.
+- **As an admin:** log in with `admin@example.com` and `event_admin`. These are for local use only.
 
 To run only one side, use `npm run dev -w api` (port 3000) or `npm run dev -w web` (port 5173).
 
