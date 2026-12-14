@@ -1,1 +1,11 @@
-{ "buildCommand": "npm run build -w web", "outputDirectory": "apps/web/dist", "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
+{
+  "buildCommand": "npm run build -w api && node apps/api/dist/database/seed.js && npm run build -w web",
+  "outputDirectory": "apps/web/dist",
+  "functions": {
+    "api/index.js": { "includeFiles": "apps/api/{dist,drizzle}/**" }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

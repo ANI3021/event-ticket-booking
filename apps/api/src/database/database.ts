@@ -39,5 +39,8 @@ export async function connectEmbedded(folder?: string): Promise<DatabaseConnecti
 
 /** DATABASE_URL selects a real server; without it, local data is saved on disk in apps/api/.data. */
 export function connect(url = process.env.DATABASE_URL): Promise<DatabaseConnection> {
-  return url ? connectToServer(url) : connectEmbedded(localDataFolder);
+  if (url) return connectToServer(url);
+  // Vercel's disk is wiped between requests, so local data would silently disappear.
+  if (process.env.VERCEL) return Promise.reject(new Error('DATABASE_URL must be set on Vercel'));
+  return connectEmbedded(localDataFolder);
 }

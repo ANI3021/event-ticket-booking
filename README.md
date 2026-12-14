@@ -134,9 +134,13 @@ prompts       AI chat history
 
 ## Deploy
 
+The web app and the API deploy together as one Vercel project. The API runs as a function (`api/index.js`), so both share one address.
+
 1. Create a PostgreSQL database, for example on Neon.
-2. Deploy the API on Render using `render.yaml`. Set `DATABASE_URL`, `WEB_ORIGIN` and `ADMIN_PASSWORD`.
-3. Deploy the web app on Vercel from the project root. Set `VITE_API_URL` to the API's address.
+2. Import the repository into Vercel. In the project's environment variables, set `DATABASE_URL`, `JWT_SECRET` (a long random string) and `ADMIN_PASSWORD`.
+3. Deploy. The build creates the tables and the admin account, and adds the sample events.
+
+To run the API as a long-lived server instead, `render.yaml` deploys it on Render. Then set `WEB_ORIGIN` there, and `VITE_API_URL` on the web app.
 
 ## My AI Usage
 

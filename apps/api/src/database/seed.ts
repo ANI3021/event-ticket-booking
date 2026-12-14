@@ -12,7 +12,9 @@ const inDays = (days: number, hourUtc: number) => {
 };
 
 const email = (process.env.ADMIN_EMAIL ?? 'admin@example.com').toLowerCase();
-const password = process.env.ADMIN_PASSWORD ?? (process.env.NODE_ENV === 'production' ? undefined : 'admin-password');
+// A Vercel build is not NODE_ENV=production, but must never get the well-known local password.
+const deployed = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
+const password = process.env.ADMIN_PASSWORD || (deployed ? undefined : 'admin-password');
 if (!password) throw new Error('ADMIN_PASSWORD must be set in production');
 
 const { db, close } = await connect();
